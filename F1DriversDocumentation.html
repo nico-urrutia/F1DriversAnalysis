@@ -12,7 +12,7 @@
 <meta name="author" content="Asier Barreira, Aitor Espin and Nicolas Urrutia" />
 
 
-<title>F1DriversDocumentation</title>
+<title>F1 Drivers Analysis Documentation</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -1478,7 +1478,7 @@ border-radius: 0px;
 
 
 
-<h1 class="title toc-ignore">F1DriversDocumentation</h1>
+<h1 class="title toc-ignore">F1 Drivers Analysis Documentation</h1>
 <h4 class="author">Asier Barreira, Aitor Espin and Nicolas Urrutia</h4>
 
 </div>
@@ -1487,16 +1487,23 @@ border-radius: 0px;
 <div id="introduction" class="section level1">
 <h1>1. Introduction</h1>
 <p>This document describes the process of loading, cleaning,
-integrating, transforming, and exploring the F1 Drivers dataset. The
-dataset contains information about Formula 1 drivers, including their
-names, nationalities, championship years, race starts, wins, podiums,
-points, and win rates. The goal is to prepare the data for analysis and
+transforming, and exploring the F1 Drivers dataset. The dataset contains
+information about Formula 1 drivers, including their names,
+nationalities, championship years, race starts, wins, podiums, points,
+and win rates. The goal is to prepare the data for analysis and
 visualization in a web application.</p>
+<p>It contains detailed explanation of each step of the process that
+took the F1Drivers dataset from its raw form to a clean and structured
+format suitable for analysis. The document also includes some code
+snippets, graphs and explanations of the methods used for data cleaning,
+transformation, and exploration. It dives into the methods, tools and
+specific parameters we used to better interpret the dataset, providing
+our reasoning behind the choices.</p>
 </div>
 <div id="dataset" class="section level1">
 <h1>2. Dataset</h1>
 <p>We chose this dataset from Kaggle (“<a href="https://www.kaggle.com/datasets/rohanrao/formula-1-drivers-stats" class="uri">https://www.kaggle.com/datasets/rohanrao/formula-1-drivers-stats</a>”)
-because it’s an interesting topic to us.The dataset provides
+because it’s an interesting topic to us. The dataset provides
 comprehensive information about F1 drivers, which is essential for our
 analysis. It includes various attributes that allow us to explore the
 performance and characteristics of drivers over the years.</p>
@@ -1507,9 +1514,68 @@ statistics. This dataset is valuable for understanding the history and
 performance of F1 drivers, as well as for identifying trends and
 patterns in their careers. The information in the dataset ranges from
 the 1950 season to the 2023 season.</p>
+<p>The first column, <code>Driver</code>, corresponds to the name of
+each Formula 1 driver, containing their name and surname. The second
+column, <code>Nationality</code>, indicates the country to which each
+driver belongs, which is useful for analyzing trends and patterns based
+on nationality or seeing which countries have dominated races across the
+years. The third column, <code>Seasons</code>, lists the specific
+seasons in which the driver competed, while the fourth column,
+<code>Championships</code>, indicates the total number of World
+Championships won by each driver. The fifth column,
+<code>Race_Entries</code>, records the total number of Grand Prix events
+entered, and the sixth column, <code>Race_Starts</code>, contains the
+number of races actually started, providing information about the
+experience and longevity of the driver in the sport. The seventh column,
+<code>Pole_Positions</code>, records how many times the driver qualified
+first on the grid, and the eighth column, <code>Race_Wins</code>,
+contains the number of race victories, measuring performance beyond just
+championships. The ninth column, <code>Podiums</code>, indicates how
+many times the driver achieved a top-three finish, the tenth column,
+<code>Fastest_Laps</code>, counts the number of fastest laps set in
+races, and the eleventh column, <code>Points</code>, records the total
+career points scored by each driver.</p>
+<p>The twelfth column, <code>Active</code>, is a logical indicator of
+whether the driver is currently active, and the thirteenth column,
+<code>Championship.Years</code>, lists the specific years in which the
+driver won a World Championship (useful for seeing how long a driver
+maintained their elite level, and left as <code>NA</code> for
+non-champions). The fourteenth column, <code>Decade</code>, indicates
+the primary decade in which each driver competed, providing era context
+and making it easier to compare drivers across different periods. From
+the fifteenth column on, the remaining variables are derived from the
+earlier columns as rates, summaries, and flags: <code>Pole_Rate</code>
+(15th), <code>Start_Rate</code> (16th), <code>Win_Rate</code> (17th),
+<code>Podium_Rate</code> (18th), <code>FastLap_Rate</code> (19th), and
+<code>Points_Per_Entry</code> (20th) measure career efficiency per race
+entry—though rates such as <code>Win_Rate</code> shouldn’t be taken on
+their own as a measure of a driver’s skill or success, since short
+careers create a small sample size that can make the rate
+unrepresentative. Finally, <code>Years_Active</code> (21st) counts the
+total number of seasons a driver competed in, and <code>Champion</code>
+(22nd) is a logical indicator of whether the driver has won at least one
+World Championship.</p>
 </div>
 <div id="dataset-loading" class="section level1">
 <h1>3. Dataset Loading</h1>
+<p>The dataset was downloaded as a .csv file from Kaggle and loaded into
+R using the read.csv function. We ensured that the file was in the
+working directory and checked its existence before loading it. The
+dataset was then converted into a tibble for easier manipulation and
+analysis. The arguments of the read.csv function were the following:</p>
+<pre class="r"><code>drivers &lt;- read.csv(
+  file = &quot;F1Drivers_Dataset.csv&quot;,
+  header = TRUE,
+  sep = &quot;,&quot;,
+  dec = &quot;.&quot;,
+  quote = &quot;\&quot;&quot;,
+  na.strings = c(&quot;&quot;, &quot;NA&quot;),
+  fileEncoding = &quot;UTF-8&quot;
+)</code></pre>
+<p>We checked the dimensions of the dataset to ensure it was correct,
+and also checked the data type of each column to ensure that the data
+was loaded correctly. We also verified that the column names were
+accurate and consistent with the dataset’s description.</p>
 </div>
 <div id="data-cleaning" class="section level1">
 <h1>4. Data Cleaning</h1>
