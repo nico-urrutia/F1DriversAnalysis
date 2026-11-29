@@ -1,11 +1,12 @@
 ---
-title: "F1DriversDocumentation"
+title: "F1 Drivers Analysis Documentation"
 author: "Asier Barreira, Aitor Espin and Nicolas Urrutia"
 output:
   html_document:
     toc: true
     toc_float: true
 ---
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 library(dplyr)
@@ -13,21 +14,45 @@ library(stringr)
 library(tibble)
 library(ggplot2)
 ```
+
 # 1. Introduction
-This document describes the process of loading, cleaning, integrating, transforming, and exploring the F1 Drivers dataset. The dataset contains information about Formula 1 drivers, including their names, nationalities, championship years, race starts, wins, podiums, points, and win rates. The goal is to prepare the data for analysis and visualization in a web application.
+
+This document describes the process of loading, cleaning, transforming, and exploring the F1 Drivers dataset. The dataset contains information about Formula 1 drivers, including their names, nationalities, championship years, race starts, wins, podiums, points, and win rates. The goal is to prepare the data for analysis and visualization in a web application.
+
+It contains detailed explanation of each step of the process that took the F1Drivers dataset from its raw form to a clean and structured format suitable for analysis. The document also includes some code snippets, graphs and explanations of the methods used for data cleaning, transformation, and exploration. It dives into the methods, tools and specific parameters we used to better interpret the dataset, providing our reasoning behind the choices.
 
 # 2. Dataset
-We chose this dataset from Kaggle ("https://www.kaggle.com/datasets/rohanrao/formula-1-drivers-stats") because it's an interesting topic to us.The dataset provides comprehensive information about F1 drivers, which is essential for our analysis. It includes various attributes that allow us to explore the performance and characteristics of drivers over the years. 
+
+We chose this dataset from Kaggle ("<https://www.kaggle.com/datasets/rohanrao/formula-1-drivers-stats>") because it's an interesting topic to us. The dataset provides comprehensive information about F1 drivers, which is essential for our analysis. It includes various attributes that allow us to explore the performance and characteristics of drivers over the years.
 
 The dataset contains information about 868 drivers and 22 columns about each driver, including their name, nationality, championship years, race starts, wins, podiums, points, win rates, and other relevant statistics. This dataset is valuable for understanding the history and performance of F1 drivers, as well as for identifying trends and patterns in their careers. The information in the dataset ranges from the 1950 season to the 2023 season.
 
+The first column "Driver" corresponds to the name of each Formula 1 driver. It contains the name and surname of the driver. The second column "Nationality" indicates the nationality of each driver. It provides information about the country to which the driver belongs, which can be useful for analyzing trends and patterns based on nationality, or what nationalities have dominated races across the years. The third column "Championship.Years" indicates the years in which each driver won the championship. It provides information about the specific years in which the driver achieved success in their career, which can be useful for analyzing trends and patterns based on championship wins, or how long the driver mantained its elite level for. The fourth column "Championships" indicates the number of championships won by each driver. The fifth column contains the number of race starts for each driver, which provides information about the experience and longevity of the driver in the sport. The sixth column contains the number of race wins for each driver, which provides information about the success and performance of the driver in their career, not just measured in championships as before, but in smaller events. The seventh column contains the number of podiums for each driver, this, is, how many times the driver has achieved a top-three finish. The eighth column contains the number of points for each driver, which provides information about the overall performance and success of the driver in their career, counting all points scored. The ninth column contains the win rate for each driver, which provides information about the efficiency and effectiveness of the driver in their career. The win rate shouldn't be taken as a measure of the drivers skill or success, as short careers suppose a small sample size, thus making the win rate not representative of the drivers skill. The tenth column contains the decade in which each driver competed, which provides information about the era and context in which the driver achieved success in their career, as well as making it easier to compare drivers across eras. The remaining columns contain additional information about each driver, such as their team, car number, and other relevant statistics, mostly derived from the previously mentioned.
+
 # 3. Dataset Loading
-The dataset was downloaded as a .csv file from Kaggle and loaded into R using the read.csv function. We ensured that the file was in the working directory and checked its existence before loading it. The dataset was then converted into a tibble for easier manipulation and analysis.
+
+The dataset was downloaded as a .csv file from Kaggle and loaded into R using the read.csv function. We ensured that the file was in the working directory and checked its existence before loading it. The dataset was then converted into a tibble for easier manipulation and analysis. The arguments of the read.csv function were the following:
+
+```{r}
+drivers <- read.csv(
+  file = "F1Drivers_Dataset.csv",
+  header = TRUE,
+  sep = ",",
+  dec = ".",
+  quote = "\"",
+  na.strings = c("", "NA"),
+  fileEncoding = "UTF-8"
+)
+```
 
 We checked the dimensions of the dataset to ensure it was correct, and also checked the data type of each column to ensure that the data was loaded correctly. We also verified that the column names were accurate and consistent with the dataset's description.
 
 # 4. Data Cleaning
+
 # 5. Data Integration
+
 # 6. Data Transformation
+
 # 7. Data Exploration
+
 # 8. Web Application
