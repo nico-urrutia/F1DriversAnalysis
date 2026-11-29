@@ -1,0 +1,33 @@
+---
+title: "F1DriversDocumentation"
+author: "Asier Barreira, Aitor Espin and Nicolas Urrutia"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+library(dplyr)
+library(stringr)
+library(tibble)
+library(ggplot2)
+```
+# 1. Introduction
+This document describes the process of loading, cleaning, integrating, transforming, and exploring the F1 Drivers dataset. The dataset contains information about Formula 1 drivers, including their names, nationalities, championship years, race starts, wins, podiums, points, and win rates. The goal is to prepare the data for analysis and visualization in a web application.
+
+# 2. Dataset
+We chose this dataset from Kaggle ("https://www.kaggle.com/datasets/rohanrao/formula-1-drivers-stats") because it's an interesting topic to us.The dataset provides comprehensive information about F1 drivers, which is essential for our analysis. It includes various attributes that allow us to explore the performance and characteristics of drivers over the years. 
+
+The dataset contains information about 868 drivers and 22 columns about each driver, including their name, nationality, championship years, race starts, wins, podiums, points, win rates, and other relevant statistics. This dataset is valuable for understanding the history and performance of F1 drivers, as well as for identifying trends and patterns in their careers. The information in the dataset ranges from the 1950 season to the 2023 season.
+
+# 3. Dataset Loading
+The dataset was downloaded as a .csv file from Kaggle and loaded into R using the read.csv function. We ensured that the file was in the working directory and checked its existence before loading it. The dataset was then converted into a tibble for easier manipulation and analysis.
+
+We checked the dimensions of the dataset to ensure it was correct, and also checked the data type of each column to ensure that the data was loaded correctly. We also verified that the column names were accurate and consistent with the dataset's description.
+
+# 4. Data Cleaning
+# 5. Data Integration
+# 6. Data Transformation
+# 7. Data Exploration
+# 8. Web Application

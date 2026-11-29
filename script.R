@@ -28,9 +28,7 @@ names(drivers)   # Check that the column is called Championship.Years (with a do
 dim(drivers)     # Should be 868 rows and 22 columns
 str(drivers)     # Check the type of each column
 
-
 #  --- 3. CLEANING ---
-
 
 # Text problems
 # Remove marks like [g] and [w] from driver names
