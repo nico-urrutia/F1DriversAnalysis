@@ -276,7 +276,7 @@ ui <- fluidPage(
 
 server <- function(input, output) {
   
-  # Filtramos los datos de forma dinámica según la década elegida
+  # Filter dinamiccaly by decade
   filtered_drivers <- reactive({
     drivers_transformed %>%
       filter(Decade >= input$decade_filter)
