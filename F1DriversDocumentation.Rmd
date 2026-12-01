@@ -59,6 +59,99 @@ We checked the dimensions of the dataset to ensure it was correct, and also chec
 
 # 4. Data Cleaning
 
+Before performing any transformation or analysis, we carried out a thorough data cleaning process to ensure the integrity, consistency, and reliability of the dataset. Following good data science practices, we systematically checked for formatting issues, missing values, logical inconsistencies, duplicates, and outliers, documenting both the corrections applied and the steps intentionally omitted.
+
+When inspecting the string columns (Driver and Nationality), we detected three specific formatting inconsistencies that would negatively affect grouping and visualization later on:
+
+```{r}
+# Remove reference footnotes like [g] and [w] from driver names
+drivers$Driver <- str_remove(drivers$Driver, "\\[.*?\\]")
+
+# Replace non-breaking spaces (\u00a0) with a standard comma and space for dual nationalities
+drivers$Nationality <- str_replace_all(drivers$Nationality, "\u00a0", ", ")
+
+# Standardize historical neutral/federation code "RAF" to "Russia"
+drivers$Nationality[drivers$Nationality == "RAF"] <- "Russia"
+
+```
+
+Several entries in Driver included bracketed annotations scraped from Wikipedia (such as [g] or [w]). Using str_remove() with the regular expression `"\\[.*?\\]"`, we stripped these tags so driver names appear clean in tables and plots.
+
+Drivers who competed under two nationalities had them separated by a Unicode non-breaking space (\u00a0) rather than a standard delimiter. We used str_replace_all() to convert them into ", " for readability and consistent text parsing.
+
+In the 2021 season, Russian drivers competed under the Russian Automobile Federation (RAF) designation due to sporting sanctions. We replaced "RAF" with "Russia" so that wins, podiums, and driver counts are accurately aggregated under a single country.
+
+We also checked the entire dataset for missing values using `colSums(is.na(drivers))` and verified their exact origin:
+
+```{r, results='hide'}
+colSums(is.na(drivers))
+
+# Verify that NA values in Championship.Years occur exclusively when Championships == 0
+all(is.na(drivers$Championship.Years) == (drivers$Championships == 0))
+```
+
+Out of the 22 columns, only Championship.Years contains NA values (834 missing entries out of 868 rows).
+
+Why we did not impute or remove NAs? The logical check confirmed that `is.na(drivers$Championship.Years)` matches drivers$Championships == 0 for 100% of the records. Therefore, these NA values are structurally meaningful rather than data entry errors: they simply indicate that the driver has never won a World Championship. Removing these rows would eliminate 96% of the dataset, and imputing a dummy value (such as 0 or "None") into a character column of years would distort its semantics. Consequently, we intentionally left these NA values untouched.
+
+To guarantee that the historical statistics were mathematically coherent and free of redundant records, we executed a set of domain-specific validation rules:
+
+```{r, results='hide'}
+# Check decade continuity
+setdiff(seq(min(drivers$Decade), max(drivers$Decade), by = 10), unique(drivers$Decade))
+
+# Logical impossibility checks (all return 0)
+sum(drivers$Race_Starts > drivers$Race_Entries)
+sum(drivers$Race_Wins > drivers$Podiums)
+sum(drivers$Podiums > drivers$Race_Starts)
+sum(drivers$Points < 0)
+sum(drivers$Win_Rate < 0 | drivers$Win_Rate > 1)
+
+# Duplicate checks (both return 0)
+sum(duplicated(drivers))
+sum(duplicated(drivers$Driver))
+```
+
+Using setdiff(), we verified that every decade between the minimum (1950) and maximum (2020) is present without gaps.
+
+A driver cannot start more races than they entered (Race_Starts > Race_Entries), win more races than total podiums achieved (Race_Wins > Podiums), score more podiums than races started (Podiums > Race_Starts), hold negative career points (Points < 0), or have a Win_Rate outside the `[0, 1]` interval. Every check returned 0, confirming complete internal consistency.
+
+Neither full-row duplicates (duplicated(drivers)) nor duplicate driver names (duplicated(drivers$Driver)) exist in the dataset, so no deduplication was required.
+
+We examined all numeric columns for statistical outliers using Tukey's interquartile range (IQR) method via boxplot() and boxplot.stats():
+
+```{r, results='hide'}
+tuk_wins <- boxplot(drivers$Race_Wins, main = "Race Wins")
+```
+
+As shown in the boxplot, the box is completely flattened at 0 because the vast majority of drivers in Formula 1 history never won a race, meaning the median and quartiles are all zero. Consequently, every driver with at least one victory appears above as a statistical outlier (represented by the vertical line of dots), reaching all the way up to historical legends with over 90 and 100 wins. Since these values represent real sporting achievements rather than data errors, we decided to keep all of them in the dataset.
+
+```{r, results='hide'}
+numcols <- drivers[, sapply(drivers, is.numeric)]
+for (col in names(numcols)) {
+  outliers <- boxplot.stats(numcols[[col]])$out
+  print(paste(col, ":", length(outliers), "outliers"))
+}
+```
+
+Multiple performance variables—such as `Race_Wins`, `Podiums`, `Pole_Positions`, `Points`, and `Championships` exhibit a large number of upper-tail outliers.
+
+Why we kept the outliers? Formula 1 performance is naturally right-skewed: the vast majority of drivers in history participated in only a handful of Grands Prix without scoring points or wins, while a small elite group (such as Lewis Hamilton, Michael Schumacher, or Sebastian Vettel) accumulated dozens of victories and multiple titles. Because these extreme values represent genuine historical achievements rather than measurement errors, we retained all outliers in the dataset.
+
+Finally, because career Points span a wide range due to both driver dominance and changes in the FIA scoring system over time, we created two scaled versions of the Points variable and sorted the dataset for clarity:
+
+```{r, results='hide'}
+drivers_clean <- mutate(
+  drivers,
+  Points_minmax = (Points - min(Points)) / (max(Points) - min(Points)),
+  Points_std    = (Points - mean(Points)) / sd(Points)
+)
+
+drivers_clean <- arrange(drivers_clean, desc(Championships), desc(Race_Wins))
+```
+
+
+
 # 5. Data Integration
 
 # 6. Data Transformation
