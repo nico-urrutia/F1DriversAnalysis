@@ -101,10 +101,16 @@ drivers_transformed <- drivers_clean %>%
     Champion         = (Champion == "True"),
     Start_Efficiency = round(Race_Starts / Race_Entries, 3),
     Points_Per_Start = round(Points / Race_Starts, 2),
-    Driver_Tier      =  ifelse(Championships > 0, "World Champion",
-                               ifelse(Race_Wins > 0, "Race Winner",
-                                      ifelse(Podiums > 0, "Podium Finisher",
-                                             ifelse(Points > 0, "Points Scorer", "No Points"))))
+    Driver_Tier      = factor(
+      case_when(
+        Championships > 0 ~ "World Champion",
+        Race_Wins > 0     ~ "Race Winner",
+        Podiums > 0       ~ "Podium Finisher",
+        Points > 0        ~ "Points Scorer",
+        TRUE              ~ "No Points"
+      ),
+      levels = c("World Champion", "Race Winner", "Podium Finisher", "Points Scorer", "No Points")
+    )
   ) %>%
   arrange(desc(Championships), desc(Race_Wins), desc(Points))
 
@@ -222,7 +228,7 @@ drivers_transformed %>%
     title    = "Podium Rate Distribution Across Driver Tiers",
     subtitle = "Comparing drivers with at least 1 podium finish (controls for career length)",
     x        = "Driver Tier",
-    y        = "Podium Rate (Podiums / Race Starts)"
+    y        = "Podium Rate (Podiums / Race Entries)"
   ) +
   theme_minimal()
 
