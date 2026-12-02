@@ -150,9 +150,14 @@ drivers_clean <- mutate(
 drivers_clean <- arrange(drivers_clean, desc(Championships), desc(Race_Wins))
 ```
 
+In this part we cleaned and validated the dataset by standardizing text strings, verifying structural missing values and logical constraints, confirming the absence of duplicates, and retaining genuine sporting outliers. Finally, we created normalized `Points_minmax` and standardized `Points_std` versions of the career points variable and sorted the records by championships and race wins into a clean dataframe `drivers_clean`, ensuring a reliable foundation for the subsequent integration and transformation stages.
 
 
 # 5. Data Integration
+
+Following the project guidelines, we checked if we needed to combine multiple files. Since the Kaggle dataset (`F1Drivers_Dataset.csv`) already includes all historical F1 driver statistics in a single table of 868 rows and 22 columns, we did not need to import or merge any external CSV files.
+
+However, during the transformation step, we performed an internal integration using `full_join()`. We joined the decade summary table (`decade_summary`) back into our main driver dataset (`drivers_transformed`) using `Decade` as the common key, allowing us to compare each driver's performance against their decade's average.
 
 # 6. Data Transformation
 

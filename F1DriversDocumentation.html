@@ -1716,9 +1716,29 @@ clarity:</p>
 )
 
 drivers_clean &lt;- arrange(drivers_clean, desc(Championships), desc(Race_Wins))</code></pre>
+<p>In this part we cleaned and validated the dataset by standardizing
+text strings, verifying structural missing values and logical
+constraints, confirming the absence of duplicates, and retaining genuine
+sporting outliers. Finally, we created normalized
+<code>Points_minmax</code> and standardized <code>Points_std</code>
+versions of the career points variable and sorted the records by
+championships and race wins into a clean dataframe
+<code>drivers_clean</code>, ensuring a reliable foundation for the
+subsequent integration and transformation stages.</p>
 </div>
 <div id="data-integration" class="section level1">
 <h1>5. Data Integration</h1>
+<p>Following the project guidelines, we checked if we needed to combine
+multiple files. Since the Kaggle dataset
+(<code>F1Drivers_Dataset.csv</code>) already includes all historical F1
+driver statistics in a single table of 868 rows and 22 columns, we did
+not need to import or merge any external CSV files.</p>
+<p>However, during the transformation step, we performed an internal
+integration using <code>full_join()</code>. We joined the decade summary
+table (<code>decade_summary</code>) back into our main driver dataset
+(<code>drivers_transformed</code>) using <code>Decade</code> as the
+common key, allowing us to compare each driver’s performance against
+their decade’s average.</p>
 </div>
 <div id="data-transformation" class="section level1">
 <h1>6. Data Transformation</h1>
