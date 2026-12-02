@@ -19,6 +19,8 @@ library(ggplot2)
 
 This document describes the process of loading, cleaning, transforming, and exploring the F1 Drivers dataset. The dataset contains information about Formula 1 drivers, including their names, nationalities, championship years, race starts, wins, podiums, points, and win rates. The goal is to prepare the data for analysis and visualization in a web application.
 
+The document is organized into eight sections, covering introduction, dataset, dataset loading, data cleaning, data integration, data transformation, data exploration, and finally, the web aplication.
+
 It contains detailed explanation of each step of the process that took the F1Drivers dataset from its raw form to a clean and structured format suitable for analysis. The document also includes some code snippets, graphs and explanations of the methods used for data cleaning, transformation, and exploration. It dives into the methods, tools and specific parameters we used to better interpret the dataset, providing our reasoning behind the choices.
 
 # 2. Dataset
