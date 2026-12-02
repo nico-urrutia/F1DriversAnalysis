@@ -178,7 +178,7 @@ drivers_transformed <- drivers_clean %>%
 ```
 ```{r}
   drivers_transformed <- drivers_transformed %>%
-    mutate(
+    mutate( 
       Champion         = (Champion == "True"),
       Start_Efficiency = round(Race_Starts / Race_Entries, 3),
       Points_Per_Start = round(Points / Race_Starts, 2),
@@ -211,6 +211,54 @@ hierarchical, mutually exclusive performance categories—`World Champion` (34),
 Finisher` (102), `Points Scorer` (133), and `No Points` (433). Ordering the factor levels explicitly ensures
 that legends and axes in our plots follow prestige order rather than alphabetical order.
 
+We then sorted `drivers_transformed` in descending order of `Championships`, `Race_Wins`, and `Points` using
+`arrange()` so the most successful drivers appear at the top of the table.
+
+Next, we created two aggregated summary tables using `group_by()` and `summarise()` to analyze historical
+trends by era and by country:
+
+```{r}
+#Statistics by decade
+decade_summary <- drivers_transformed %>%
+  group_by(Decade) %>%
+  summarise(
+    Total_Drivers    = sum(!is.na(Driver)),
+    Total_Champions  = sum(Champion, na.rm = TRUE),
+    Avg_Race_Starts  = round(mean(Race_Starts, na.rm = TRUE), 1),
+    Total_Wins       = sum(Race_Wins, na.rm = TRUE),
+    Max_Points       = max(Points, na.rm = TRUE),
+    Avg_Points_Start = round(mean(Points_Per_Start, na.rm = TRUE), 2)
+  ) %>%
+  arrange(Decade)
+
+#Performance by nationality
+nationality_summary <- drivers_transformed %>%
+  group_by(Nationality) %>%
+  summarise(
+    Drivers_Count   = n(),
+    Champions_Count = sum(Champion, na.rm = TRUE),
+    Total_Wins      = sum(Race_Wins, na.rm = TRUE),
+    Total_Podiums   = sum(Podiums, na.rm = TRUE),
+    Avg_Win_Rate    = round(mean(Win_Rate, na.rm = TRUE), 3)
+  ) %>%
+  filter(Total_Wins > 0) %>%
+  arrange(desc(Total_Wins))
+```
+
+- **`decade_summary`**: Groups the 781 drivers into the eight decades from 1950 to 2020 to track how Formula
+1 evolved over time-computing driver counts, champions, average career starts, total wins, maximum points,
+and average points per start.
+- **`nationality_summary`**: Groups drivers by `Nationality` to measure each country's historical dominance
+(driver count, champions, total wins, podiums, and average win rate). We then filtered with
+`filter(Total_Wins > 0)` to retain the 24 race-winning nations and ranked them by total victories using
+`arrange(desc(Total_Wins))`.
+
+Finally, we joined `decade_summary` back into `drivers_transformed` via `full_join()` using `Decade` as the
+key, and computed each driver's performance relative to their own era.
+
+Because FIA scoring systems have changed substantially over the decades, comparing raw career points across
+eras can be misleading. Computing `Points_vs_Decade_Avg` (`Points_Per_Start - Avg_Points_Start`) measures how
+far above or below their decade's baseline each driver performed.
 
 # 6. Data Exploration
 
