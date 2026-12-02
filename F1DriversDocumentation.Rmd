@@ -15,7 +15,7 @@ library(tibble)
 library(ggplot2)
 ```
 
-# 1. Introduction
+# 0. Introduction
 
 This document describes the process of loading, cleaning, transforming, and exploring the F1 Drivers dataset. The dataset contains information about Formula 1 drivers, including their names, nationalities, championship years, race starts, wins, podiums, points, and win rates. The goal is to prepare the data for analysis and visualization in a web application.
 
@@ -23,7 +23,7 @@ The document is organized into eight sections, covering introduction, dataset, d
 
 It contains detailed explanation of each step of the process that took the F1Drivers dataset from its raw form to a clean and structured format suitable for analysis. The document also includes some code snippets, graphs and explanations of the methods used for data cleaning, transformation, and exploration. It dives into the methods, tools and specific parameters we used to better interpret the dataset, providing our reasoning behind the choices.
 
-# 2. Dataset
+# 1. Dataset
 
 We chose this dataset from Kaggle ("<https://www.kaggle.com/datasets/rohanrao/formula-1-drivers-stats>") because it's an interesting topic to us. The dataset provides comprehensive information about F1 drivers, which is essential for our analysis. It includes various attributes that allow us to explore the performance and characteristics of drivers over the years.
 
@@ -33,7 +33,7 @@ The first column, `Driver`, corresponds to the name of each Formula 1 driver, co
 
 The twelfth column, `Active`, is a logical indicator of whether the driver is currently active, and the thirteenth column, `Championship.Years`, lists the specific years in which the driver won a World Championship (useful for seeing how long a driver maintained their elite level, and left as `NA` for non-champions). The fourteenth column, `Decade`, indicates the primary decade in which each driver competed, providing era context and making it easier to compare drivers across different periods. From the fifteenth column on, the remaining variables are derived from the earlier columns as rates and summaries: `Pole_Rate` (15th), `Start_Rate` (16th), `Win_Rate` (17th), `Podium_Rate` (18th), `FastLap_Rate` (19th), and `Points_Per_Entry` (20th) measure career efficiency per race. Rates such as `Win_Rate` shouldn't be taken on their own as a measure of a driver's skill or success, since short careers create a small sample size that can make the rate unrepresentative. Finally, `Years_Active` (21st) counts the total number of seasons a driver competed in, and `Champion` (22nd) is a logical indicator of whether the driver has won at least one World Championship.
 
-# 3. Dataset Loading
+# 2. Dataset Loading
 
 The dataset was downloaded as a .csv file from Kaggle and loaded into R using the read.csv function. We ensured that the file was in the working directory and checked its existence before loading it.The dataset was then converted into a tibble for easier manipulation and analysis. The arguments of the read.csv function were the following:
 
@@ -59,7 +59,7 @@ drivers <- read.csv(
 
 We checked the dimensions of the dataset to ensure it was correct, and also checked the data type of each column to ensure that the data was loaded correctly. We also verified that the column names were accurate and consistent with the dataset's description.
 
-# 4. Data Cleaning
+# 3. Data Cleaning
 
 Before performing any transformation or analysis, we carried out a thorough data cleaning process to ensure the integrity, consistency, and reliability of the dataset. Following good data science practices, we systematically checked for formatting issues, missing values, logical inconsistencies, duplicates, and outliers, documenting both the corrections applied and the steps intentionally omitted.
 
@@ -155,14 +155,63 @@ drivers_clean <- arrange(drivers_clean, desc(Championships), desc(Race_Wins))
 In this part we cleaned and validated the dataset by standardizing text strings, verifying structural missing values and logical constraints, confirming the absence of duplicates, and retaining genuine sporting outliers. Finally, we created normalized `Points_minmax` and standardized `Points_std` versions of the career points variable and sorted the records by championships and race wins into a clean dataframe `drivers_clean`, ensuring a reliable foundation for the subsequent integration and transformation stages.
 
 
-# 5. Data Integration
+# 4. Data Integration
 
 Following the project guidelines, we checked if we needed to combine multiple files. Since the Kaggle dataset (`F1Drivers_Dataset.csv`) already includes all historical F1 driver statistics in a single table of 868 rows and 22 columns, we did not need to import or merge any external CSV files.
 
 However, during the transformation step, we performed an internal integration using `full_join()`. We joined the decade summary table (`decade_summary`) back into our main driver dataset (`drivers_transformed`) using `Decade` as the common key, allowing us to compare each driver's performance against their decade's average.
 
-# 6. Data Transformation
 
-# 7. Data Exploration
+# 5. Data Transformation
+First of all we've created a refined dataset called `drivers_transformed`. On this dataset, we eliminated all drivers who entered at least one Grand Prix weekend but never actually started a race, wether it was because they withdrew, got injured, or failed to qualify. Then, with the `select()` method, we kept 18 relevant columns, and dropped those we deemed not valuable, for example, plain text or redundant columns. 
 
-# 8. Web Application
+```{r, include=FALSE}
+drivers_transformed <- drivers_clean %>%
+  filter(Race_Starts > 0) %>%
+  select(
+    Driver, Nationality, Decade, Years_Active,
+    Race_Entries, Race_Starts, Pole_Positions,
+    Race_Wins, Podiums, Fastest_Laps, Points,
+    Win_Rate, Podium_Rate, Points_Per_Entry,
+    Champion, Championships, Points_minmax, Points_std
+  )
+```
+```{r}
+  drivers_transformed <- drivers_transformed %>%
+    mutate(
+      Champion         = (Champion == "True"),
+      Start_Efficiency = round(Race_Starts / Race_Entries, 3),
+      Points_Per_Start = round(Points / Race_Starts, 2),
+      Driver_Tier      = factor(
+        case_when(
+          Championships > 0 ~ "World Champion",
+          Race_Wins > 0     ~ "Race Winner",
+          Podiums > 0       ~ "Podium Finisher",
+          Points > 0        ~ "Points Scorer",
+          TRUE              ~ "No Points"
+        ),
+        levels = c("World Champion", "Race Winner", "Podium Finisher", "Points Scorer", "No Points")
+      )
+    )
+```
+
+Using `mutate()`, we updated an existing column and engineered three new variables to prepare the dataset for
+analysis and visualization:
+
+- **`Champion`**: Converted from a character string (`"True"` / `"False"`) into a logical boolean (`TRUE` /
+`FALSE`). This allows us to directly count World Champions in later aggregations using `sum()`.
+- **`Start_Efficiency`**: Calculated as `Race_Starts / Race_Entries` (rounded to 3 decimal places). It
+measures the proportion of entered Grands Prix that a driver actually started, capturing qualifying
+reliability across eras.
+- **`Points_Per_Start`**: Calculated as `Points / Race_Starts` (rounded to 2 decimal places). Dividing total
+points by races started normalizes career output by longevity, enabling fairer performance comparisons (and
+avoiding division by zero since we already filtered out drivers with `Race_Starts == 0`).
+- **`Driver_Tier`**: Created with `case_when()` and stored as an ordered `factor` to group drivers into five
+hierarchical, mutually exclusive performance categories—`World Champion` (34), `Race Winner` (79), `Podium
+Finisher` (102), `Points Scorer` (133), and `No Points` (433). Ordering the factor levels explicitly ensures
+that legends and axes in our plots follow prestige order rather than alphabetical order.
+
+
+# 6. Data Exploration
+
+# 7. Web Application
