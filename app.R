@@ -1,18 +1,14 @@
-# F1 DRIVERS PROJECT - WEB APPLICATION
-# PARTICIPANTS: Asier Barreira, Aitor Espin and Nicolas Urrutia
-
 library(shiny)
 library(dplyr)
 library(ggplot2)
 
-# Load prepared datasets (drivers_transformed, decade_summary, etc.) from script.R
 source("script.R")
-
-# --- 7. WEB APPLICATION ---
 
 ui <- fluidPage(
   
   tags$h1("F1 Drivers Analysis"),
+  tags$p("Participants: Asier Barreira, Aitor Espin and Nicolas Urrutia"),
+  tags$hr(),
   
   wellPanel(
     selectInput(
@@ -31,17 +27,19 @@ ui <- fluidPage(
       min     = min(drivers_transformed$Decade),
       max     = max(drivers_transformed$Decade),
       value   = min(drivers_transformed$Decade),
-      step    = 5,
+      step    = 10,
       sep     = ""
     )
   ),
   
-  plotOutput("selected_plot")
+  plotOutput("selected_plot"),
+  tags$br(),
+  tags$strong("Interpretation:"),
+  textOutput("graph_interpretation")
 )
 
 server <- function(input, output) {
   
-  # Filter dynamically by decade
   filtered_drivers <- reactive({
     drivers_transformed %>%
       filter(Decade >= input$decade_filter)
@@ -88,7 +86,7 @@ server <- function(input, output) {
       
     } else if (input$graph_choice == "5. Evolution of Points per Start") {
       decade_summary %>%
-        filter(Decade >= input$decade_filter) %si >%
+        filter(Decade >= input$decade_filter) %>%
         ggplot(aes(x = Decade, y = Avg_Points_Start)) +
         geom_line(color = "darkgreen", linewidth = 1.2) +
         geom_point(color = "darkgreen", size = 3) +
@@ -96,6 +94,20 @@ server <- function(input, output) {
         labs(title = "Evolution of Average Points per Start by Decade",
              x = "Decade", y = "Average Points per Start") +
         theme_minimal()
+    }
+  })
+  
+  output$graph_interpretation <- renderText({
+    if (input$graph_choice == "1. Career Length (Years Active)") {
+      "Most F1 drivers have relatively short careers, concentrated between 1 and 5 years active."
+    } else if (input$graph_choice == "2. Race Starts vs. Podiums") {
+      "There is a strong positive correlation between race starts and podiums, especially among top-tier drivers."
+    } else if (input$graph_choice == "3. Top Nationalities by Wins") {
+      "Historically, European nationalities (such as British, German, and French drivers) dominate total race wins."
+    } else if (input$graph_choice == "4. Podium Rate by Driver Tier") {
+      "Higher driver tiers show significantly higher median podium rates and greater consistency."
+    } else if (input$graph_choice == "5. Evolution of Points per Start") {
+      "Average points per start have increased notably in modern decades, largely due to scoring system changes."
     }
   })
 }
