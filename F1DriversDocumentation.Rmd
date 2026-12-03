@@ -376,6 +376,8 @@ The interface uses a sidebar layout (`page_sidebar()`) paired with two main tabs
 - **Visualization Tab**: Renders the reactive `ggplot2` plot with input validation, provides mouse-hover driver inspection (`nearPoints()`) on the scatter plot, and updates a live **Dynamic Interpretation** summary with recalculated statistics for the current filter selection.
 - **Filtered Data Explorer Tab**: Lets users search the filtered drivers by name or nationality and inspect up to 50 matching records in a formatted table.
 
+Lastly, we deployed the web application publicly on [shinyapps.io](https://www.shinyapps.io/) so it can be accessed from any browser without running R locally. To do this, we installed the `rsconnect` package (`install.packages("rsconnect")`), authenticated our shinyapps.io account with `rsconnect::setAccountInfo()`, and published `app.R` together with `F1Drivers_Dataset.csv` using `rsconnect::deployApp()`. The live application is available at [https://nicourru.shinyapps.io/f1-drivers/](https://nicourru.shinyapps.io/f1-drivers/).
+
 Below are three captures of the running interface:
 
 ![Visualization tab showing Graph 1 (Career Length), sidebar controls, and the live Dynamic Interpretation panel.](images/webapp_visualization.png)
