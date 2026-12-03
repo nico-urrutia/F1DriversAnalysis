@@ -154,32 +154,6 @@ drivers_transformed <- full_join(drivers_transformed, decade_summary, by = "Deca
 print(drivers_transformed)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # --- 6. DATA EXPLORATION ---
 
 

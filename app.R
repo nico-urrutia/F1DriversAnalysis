@@ -557,12 +557,20 @@ server <- function(input, output, session) {
     }
 
     df %>%
-      select(
-        Driver, Nationality, Decade, Driver_Tier,
-        Years_Active, Race_Starts, Race_Wins, Podiums, Points, Championships
+      transmute(
+        Driver,
+        Nationality,
+        Decade = as.integer(Decade),
+        Tier = Driver_Tier,
+        Years = as.integer(Years_Active),
+        Starts = as.integer(Race_Starts),
+        Wins = as.integer(Race_Wins),
+        Podiums = as.integer(Podiums),
+        Points,
+        Titles = as.integer(Championships)
       ) %>%
       head(50)
-  }, striped = TRUE, hover = TRUE, bordered = TRUE, spacing = "s")
+  }, striped = TRUE, hover = TRUE, bordered = TRUE, spacing = "s", width = "100%")
 }
 
 shinyApp(ui = ui, server = server)

@@ -262,4 +262,124 @@ far above or below their decade's baseline each driver performed.
 
 # 6. Data Exploration
 
+To understand the relationships between career metrics, we first computed a Pearson correlation matrix across the main numeric variables in `drivers_transformed`:
+
+```{r}
+cor_matrix <- drivers_transformed %>%
+  select(Years_Active, Race_Starts, Pole_Positions, Race_Wins, Podiums, Points) %>%
+  cor(use = "complete.obs")
+
+round(cor_matrix, 3)
+```
+
+The strongest correlation is between `Pole_Positions` and `Race_Wins` (r = 0.955), showing that qualifying pace translates closely into victories. `Race_Wins` also correlates strongly with `Podiums` (r = 0.934) and `Points` (r = 0.810), while `Race_Starts` correlates positively with `Podiums` (r = 0.768) but more moderately with `Race_Wins` (r = 0.600), indicating that longevity alone does not guarantee wins without a competitive car.
+
+Next, we generated five `ggplot2` visualizations to explore career length, experience, national dominance, consistency across tiers, and historical scoring trends.
+
+First, we plotted a histogram of `Years_Active` (`binwidth = 1`) to see how long Formula 1 careers typically last:
+
+```{r}
+ggplot(drivers_transformed, aes(x = Years_Active)) +
+  geom_histogram(binwidth = 1, fill = "steelblue", color = "white", alpha = 0.9) +
+  labs(
+    title    = "Distribution of F1 Drivers' Years Active",
+    subtitle = "Most drivers compete for only 1 to 3 seasons",
+    x        = "Years Active",
+    y        = "Number of Drivers"
+  ) +
+  theme_light()
+```
+
+The distribution is strongly right-skewed: 62% of drivers (484 of 781) competed for 3 seasons or fewer, with a median of 3 years and a mean of 3.95 years. Only a handful of drivers sustained careers up to 19 seasons (Michael Schumacher, Fernando Alonso, Kimi Räikkönen, and Rubens Barrichello), highlighting how selective Formula 1 is.
+
+Second, we created a scatter plot of `Race_Starts` versus `Podiums`, colored by `Driver_Tier` with a linear trend line, to examine how experience relates to podium finishes across performance levels:
+
+```{r}
+ggplot(drivers_transformed, aes(x = Race_Starts, y = Podiums, color = Driver_Tier)) +
+  geom_point(alpha = 0.75, size = 2.5) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", color = "gray35") +
+  labs(
+    title    = "Race Starts vs. Podiums by Driver Tier",
+    subtitle = "Strong positive linear correlation, driven primarily by World Champions",
+    x        = "Race Starts",
+    y        = "Total Podiums",
+    color    = "Driver Tier"
+  ) +
+  theme_minimal()
+```
+
+The positive linear trend (r = 0.768) is driven almost entirely by `World Champion` and `Race Winner` drivers, led by Lewis Hamilton (191 podiums in 311 starts) and Michael Schumacher (155 in 306). Lower tiers remain flat near the horizontal axis regardless of starts, confirming that experience alone does not produce podiums.
+
+Third, we used `slice_max()` on `nationality_summary` to build a horizontal bar chart of the top 10 countries by total race wins:
+
+```{r}
+nationality_summary %>%
+  slice_max(order_by = Total_Wins, n = 10) %>%
+  ggplot(aes(x = reorder(Nationality, Total_Wins), y = Total_Wins)) +
+  geom_col(fill = "firebrick", alpha = 0.85) +
+  coord_flip() +
+  labs(
+    title    = "Top 10 F1 Nationalities by Total Race Wins",
+    subtitle = "Historical dominance is heavily concentrated in a few countries",
+    x        = "Nationality",
+    y        = "Total Race Wins"
+  ) +
+  theme_minimal()
+```
+
+Victories are heavily concentrated in a few nations: the United Kingdom leads with 309 wins, followed by Germany (176) and Brazil (101). Together, the top 3 countries account for 54.1% of all 1,083 wins, and the top 10 account for 85.4%.
+
+Fourth, we filtered to drivers with at least one podium (`Podiums > 0`, 215 drivers) and used a boxplot of `Podium_Rate` by `Driver_Tier` to compare consistency independently of career length:
+
+```{r}
+drivers_transformed %>%
+  filter(Podiums > 0) %>%
+  ggplot(aes(x = reorder(Driver_Tier, Podium_Rate, FUN = median), y = Podium_Rate, fill = Driver_Tier)) +
+  geom_boxplot(alpha = 0.8, show.legend = FALSE) +
+  labs(
+    title    = "Podium Rate Distribution Across Driver Tiers",
+    subtitle = "Comparing drivers with at least 1 podium finish (controls for career length)",
+    x        = "Driver Tier",
+    y        = "Podium Rate (Podiums / Race Entries)"
+  ) +
+  theme_minimal()
+```
+
+Controlling for career length reveals a clear hierarchy: `World Champion` drivers hold the highest median podium rate (0.300), well above `Race Winner` (0.149) and `Podium Finisher` (0.061). The extreme upper outliers in the lower tiers reflect short careers where a single podium inflated the rate.
+
+Finally, we plotted `Avg_Points_Start` by `Decade` from `decade_summary` to track how scoring output changed over time:
+
+```{r}
+ggplot(decade_summary, aes(x = Decade, y = Avg_Points_Start)) +
+  geom_line(color = "darkgreen", linewidth = 1.2) +
+  geom_point(color = "darkgreen", size = 3) +
+  scale_x_continuous(breaks = decade_summary$Decade) +
+  labs(
+    title    = "Evolution of Average Points per Start by Decade",
+    subtitle = "Sharp surge starting in the 2010s due to FIA scoring system changes",
+    x        = "Decade",
+    y        = "Average Points per Start"
+  ) +
+  theme_minimal()
+```
+
+Average points per start stayed flat between 0.32 and 0.45 from the 1950s to the 1990s before jumping to 1.59 in the 2010s and 2.13 in the 2020s. This sharp rise reflects FIA scoring reforms (such as awarding 25 points for a win and points down to 10th place since 2010), confirming why raw points cannot be compared directly across eras.
+
 # 7. Web Application
+
+To make the exploratory graphics dynamic and interactive, we built a Shiny web application in `app.R` using `shiny`, `bslib` (`flatly` theme), `dplyr`, `stringr`, `tibble`, and `ggplot2`. The app runs the same cleaning and transformation pipeline via `prepare_f1_data()` and reactively filters the dataset as the user adjusts controls.
+
+The interface uses a sidebar layout (`page_sidebar()`) paired with two main tabs (`navset_card_tab()`):
+
+- **Global Sidebar Filters**: Users can pick any of the five graphics, restrict the `Decade Range` (1950–2020), toggle specific `Driver Tiers`, or click `Reset Filters` to restore defaults.
+- **Dynamic Graph Controls**: Using `conditionalPanel()`, the sidebar adapts to the active chart—offering bin width adjustment (Graph 1), Y-axis metric and trend line toggles (Graph 2), top-N country count (Graph 3), `Podium_Rate` vs. `Win_Rate` and driver jitter overlay (Graph 4), and decade metric selection (Graph 5).
+- **Visualization Tab**: Renders the reactive `ggplot2` plot with input validation, provides mouse-hover driver inspection (`nearPoints()`) on the scatter plot, and updates a live **Dynamic Interpretation** summary with recalculated statistics for the current filter selection.
+- **Filtered Data Explorer Tab**: Lets users search the filtered drivers by name or nationality and inspect up to 50 matching records in a formatted table.
+
+Below are three captures of the running interface:
+
+![Visualization tab showing Graph 1 (Career Length), sidebar controls, and the live Dynamic Interpretation panel.](images/webapp_visualization.png)
+
+![Visualization tab switched to Graph 2 (Race Starts vs. Performance) with updated conditional controls and live Pearson correlation.](images/webapp_scatter.png)
+
+![Filtered Data Explorer tab with live driver/nationality search and filtered career table.](images/webapp_explorer.png)
